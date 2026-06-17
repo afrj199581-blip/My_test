@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الاختبار القرآني التفاعلي</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f7f6;
+      color: #333;
+      margin: 0;
+      padding: 10px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      font-size: 24px;
+    }
+
+    .section-title {
+      background-color: #27ae60;
+      color: white;
+      padding: 10px;
+      border-radius: 5px;
+      margin-top: 20px;
+      font-size: 18px;
+    }
+
+    .question {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .options label {
+      display: block;
+      margin: 5px 0;
+      cursor: pointer;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+
+    button {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      background-color: #2980b9;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 18px;
+      cursor: pointer;
+      margin-top: 30px;
+    }
+
+    button:hover {
+      background-color: #3498db;
+    }
+
+    #result-container {
+      display: none;
+      text-align: center;
+      margin-top: 20px;
+      padding: 20px;
+      background-color: #f1c40f;
+      border-radius: 5px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>الاختبار القرآني التفاعلي</h1>
+
+    <div class="section-title">القسم الأول: الحفظ والنية</div>
+    <div class="question">1. كم جزءاً تحفظ من القرآن الكريم؟ (كل جزء بنقطة)</div>
+    <input type="number" id="juzCount" min="0" max="30" placeholder="أدخل عدداً من 0 إلى 30">
+
+    <div class="question">2. هل تنوي الاستمرار في حفظ القرآن الكريم؟ (10 نقاط)</div>
+    <div class="options">
+      <label><input type="radio" name="intent" value="yes"> نعم</label>
+      <label><input type="radio" name="intent" value="no"> لا</label>
+    </div>
+
+    <div class="section-title">القسم الثاني: اختبر معلوماتك (اختيار من متعدد)</div>
+    <div id="mcq-container"></div>
+
+    <div class="section-title">القسم الثالث: أكمل الآية</div>
+    <div id="fill-container"></div>
+
+    <button onclick="calculateScore()">اعرض نتيجتي</button>
+
+    <div id="result-container"></div>
+  </div>
+
+  <script>
+    // بيانات القسم الثاني (الاختياري)
+    const mcqQuestions = [{
+        q: "الآية في سورة الفاتحة التي تدفع الرياء والكبرياء؟",
+        options: ["الحمد لله رب العالمين", "إياك نعبد وإياك نستعين", "اهدنا الصراط المستقيم"],
+        ans: 1
+      },
+      {
+        q: "ما هو أول دعاء في القرآن؟",
+        options: ["ربنا آتنا في الدنيا حسنة", "اهدنا الصراط المستقيم", "رب اغفر لي"],
+        ans: 1
+      },
+      {
+        q: "بماذا شبّه الله قسوة القلوب في سورة البقرة؟",
+        options: ["بالحديد", "بالحجارة", "بالخشب"],
+        ans: 1
+      },
+      {
+        q: "عبادة سماها الله إيماناً في سورة البقرة؟",
+        options: ["الصيام", "الزكاة", "الصلاة"],
+        ans: 2
+      },
+      {
+        q: "سورة تُسمى (الفاضحة) لأنها كشفت المنافقين؟",
+        options: ["الأنفال", "التوبة", "النور"],
+        ans: 1
+      },
+      {
+        q: "نبي وصفه الله بصفة (أوّاه)؟",
+        options: ["موسى عليه السلام", "عيسى عليه السلام", "إبراهيم عليه السلام"],
+        ans: 2
+      },
+      {
+        q: "سورة تُسمى سورة (اليتيم) لورود ذكره في أولها؟",
+        options: ["الماعون", "الضحى", "الكوثر"],
+        ans: 0
+      },
+      {
+        q: "آية يقال عنها أنها جمعت الطب كله؟",
+        options: ["وكلوا واشربوا ولا تسرفوا", "فيه شفاء للناس", "وإذا مرضت فهو يشفين"],
+        ans: 0
+      },
+      {
+        q: "سورة تُسمى سورة (النعم)؟",
+        options: ["النور", "الرحمن", "النحل"],
+        ans: 2
+      },
+      {
+        q: "سورتان تسميان (المقشقشتان)؟",
+        options: ["الفلق والناس", "الكافرون والإخلاص", "الضحى والشرح"],
+        ans: 1
+      }
+    ];
+    // بيانات القسم الثالث (أكمل الفراغ)
+    const fillQuestions = [{
+        q: "سورة البلد: لَقَدْ خَلَقْنَا الْإِنسَانَ فِي .....",
+        ans: "كبد"
+      },
+      {
+        q: "سورة الشمس: قَدْ أَفْلَحَ مَن .....",
+        ans: "زكاها"
+      },
+      {
+        q: "سورة الضحى: وَوَجَدَكَ ضَالًّا .....",
+        ans: "فهدى"
+      },
+      {
+        q: "سورة الشرح: فَإِنَّ مَعَ الْعُسْرِ .....",
+        ans: "يسرا"
+      },
+      {
+        q: "سورة التين: لَقَدْ خَلَقْنَا الْإِنسَانَ فِي أَحْسَنِ .....",
+        ans: "تقويم"
+      },
+      {
+        q: "سورة العلق: اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي .....",
+        ans: "خلق"
+      },
+      {
+        q: "سورة القدر: لَيْلَةُ الْقَدْرِ خَيْرٌ مِّنْ أَلْفِ .....",
+        ans: "شهر"
+      },
+      {
+        q: "سورة الزلزلة: فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا .....",
+        ans: "يره"
+      },
+      {
+        q: "سورة العصر: إِنَّ الْإِنسَانَ لَفِي .....",
+        ans: "خسر"
+      },
+      {
+        q: "سورة الفلق: قُلْ أَعُوذُ بِرَبِّ .....",
+        ans: "الفلق"
+      }
+    ];
+    // دالة لتوليد الأسئلة في الصفحة
+    function renderQuestions() {
+      let mcqHTML = "";
+      mcqQuestions.forEach((item, index) => {
+        mcqHTML += `<div class="question">${index + 1}. ${item.q}</div><div class="options">`;
+        item.options.forEach((opt, i) => {
+          mcqHTML += `<label><input type="radio" name="mcq${index}" value="${i}"> ${opt}</label>`;
+        });
+        mcqHTML += `</div>`;
+      });
+      document.getElementById("mcq-container").innerHTML = mcqHTML;
+      let fillHTML = "";
+      fillQuestions.forEach((item, index) => {
+        fillHTML += `<div class="question">${index + 1}. ${item.q}</div>`;
+        fillHTML += `<input type="text" id="fill${index}" placeholder="اكتب الكلمة هنا...">`;
+      });
+      document.getElementById("fill-container").innerHTML = fillHTML;
+    }
+    // دالة تنظيف النصوص العربية من التشكيل لتسهيل التصحيح
+    function normalizeArabic(text) {
+      return text.replace(/[ًٌٍَُِّْأإآ]/g, function(match) {
+        if (match === 'أ' || match === 'إ' || match === 'آ') return 'ا';
+        return '';
+      }).trim();
+    }
+    // دالة حساب النتيجة
+    function calculateScore() {
+      let score = 0;
+      // حساب نقاط الحفظ
+      let juz = parseInt(document.getElementById("juzCount").value);
+      if (!isNaN(juz)) {
+        score += Math.min(Math.max(juz, 0), 30);
+      }
+      // حساب نقاط النية
+      let intent = document.querySelector('input[name="intent"]:checked');
+      if (intent && intent.value === "yes") {
+        score += 10;
+      }
+      // حساب نقاط الاختياري
+      mcqQuestions.forEach((item, index) => {
+        let selected = document.querySelector(`input[name="mcq${index}"]:checked`);
+        if (selected && parseInt(selected.value) === item.ans) {
+          score += 1;
+        }
+      });
+      // حساب نقاط الإكمال
+      fillQuestions.forEach((item, index) => {
+        let userAnswer = normalizeArabic(document.getElementById(`fill${index}`).value);
+        let correctAnswer = normalizeArabic(item.ans);
+        if (userAnswer === correctAnswer) {
+          score += 1;
+        }
+      });
+      // عرض النتيجة
+      let resDiv = document.getElementById("result-container");
+      resDiv.style.display = "block";
+      resDiv.innerHTML = `مجموع نقاطك هو: ${score} من 60 نقطة <br> بارك الله فيك!`;
+      window.scrollTo(0, document.body.scrollHeight);
+    }
+    // تشغيل الدالة عند تحميل الصفحة
+    window.onload = renderQuestions;
+  </script>
+
+</body>
+
+</html>
+    
+  </body>
+  
+</html>
